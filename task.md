@@ -126,7 +126,10 @@ Birleşenler (main'de, 2026-11-25 `gh pr list --state merged`): #1, #2, #4, #6, 
 
 ## Sonraki oturumda yapılacaklar
 
-1. **Döndürme (öncelik 1, DBA/sahip işi):** `apache`, `etl_svc`, SMTP kullanıcısı ve Postgres parolası (`DQ_DB_PASSWORD`). Tamamlanınca sunucuda `.env` güncellenip `dwh-monitor` yeniden başlatılır. Geçmiş commit'lerdeki eski kod sürümündeki parola varsayılanı ve eski parolalar da "ele geçirilmiş" sayılmalı.
+1. **Döndürme (öncelik 1):** `apache` ✅ döndürüldü (2026-11-30); uygulama `dwh_app` rolüne geçti (`DB_USER=dwh_app`). Kalanlar: `superbi_ro` (SuperBI parolası ve UI bağlantısı birlikte), `etl_svc` (DBA işi; uzak DB'ler), SMTP (değer yok, kanal kararı bekliyor). Geçmiş commit'lerdeki eski parolalar "ele geçirilmiş" sayılmalı.
+1a. **`dwh_monitor_reader` / `dwh_monitor_writer` kararı:** `log_connections = on` (2026-11-30). 1–2 hafta sonra loga bakılır; kullanım yoksa `NOLOGIN`'e çevrilir, sonra kaldırma değerlendirilir. `reader` 29, `writer` 2 tabloya yetkili, sadeleştirme gerekebilir.
+1b. **Eski `apache` oturumu:** 27 Kasım'dan boşta kalmış, uygulama dışı oturum. Sonlandırma kararı bekliyor.
+1c. **1 Aralık 01:00 retention:** dwh_app ile ilk gerçek ay sonu çalışması; logdan doğrulanacak (`Archive batch` satırları, hata yok).
 2. **Geri alma imajı (ertelendi, kullanıcı kararı 2026-11-27):** `dwh-db-monitor-dwh-monitor:rollback-20261125` bu aşamada silinmiyor. İçinde eski `databases.yaml` ve sabit parola varsayılanı var; döndürmeden sonra yeniden değerlendirilecek.
 3. **PR #3:** gerçek SQL Server (staging) testi, sonra birleştirme.
 4. **Helm kümede test:** `helm install --dry-run` bir Kubernetes kümesinde yapılmalı (CI'da yok).
@@ -179,6 +182,10 @@ Birleşenler (main'de, 2026-11-25 `gh pr list --state merged`): #1, #2, #4, #6, 
 | 2026-11-25 | PR #18 sır dosyaları | `587146d`: `config/databases.yaml` git'ten çıktı, örnek ve dokümanlar yer tutucu, `tests/test_config_example.py` |
 | 2026-11-25 | Sunucu dağıtımı (`origin/main` `b0c0e5c`) | Dağıtım öncesi yedek `/root/yedekler/pre-deploy-20261125-1308`; `.env`'e `DQ_DB_PASSWORD`; yalnızca `dwh-monitor` yeniden build; `persist_ok: true`; Prometheus 3/3 up; 6 kural yüklü; firing alarm 0. Parolalar değişmedi |
 | 2026-11-27 | F14 partition 2027 | `dwh_health_log_2027_01`…`_12` eklendi (`add_monthly_partition`, idempotent); transaction içi yazma testi geri alındı |
+| 2026-11-30 | PR #25 `DB_USER` değişkeni | `docker-compose.yml`: `DB_USER=${DB_USER:-apache}` (`b0bcb24`) |
+| 2026-11-30 | Uygulama rolü ayrıştırma | `monitor_owner` (NOLOGIN) sahibi; `dwh_app` (LOGIN) yetkili; `add_monthly_partition` SECURITY DEFINER; `DB_USER=dwh_app`; collector 8 metrik, hata yok. Yedek `/root/yedekler/app-role-20261130/` |
+| 2026-11-30 | `apache` parola döndürme ve `dwh_admin` | `dwh_admin` yönetici rolü; `apache` parolası döndürüldü; eski parola reddediliyor; `apache` süper kullanıcılıktan çıkarılamadı (bootstrap) |
+| 2026-11-30 | `log_connections` | `on` (`ALTER SYSTEM`); rol kullanım denetimi için |
 | 2026-11-28 | origin/main → sunucu senkronu | `b0c0e5c` → `900068f` (fast-forward, 28 dosya); yedek `/root/yedekler/pre-sync-20261128/`; `rollback-20261128` etiketi; `dwh-monitor` yeni imajla (`7efce8cdd8cc`) yeniden oluşturuldu; `/health` ok, 3/3 hedef up, 6/6 kural ok |
 | 2026-11-27 | PR #23 `.dockerignore` | Gerçek yapılandırma ve `.claude/` imaja girmiyor (`900068f`); sunucuda yalnızca imaj yeniden build edildi (mevcut kod, `d2d51d13`) |
 | 2026-11-25 | PR #3 / #8 CI ve düzeltmeler | Dallar `origin/main` ile birleştirilip CI tetiklendi (`5582b78`, `ddea741`); helm `DB_USER` `apache` (`df64bce`); PR açıklamalarına doğrulama eksikleri yazıldı |
