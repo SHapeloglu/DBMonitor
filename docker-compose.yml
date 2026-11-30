@@ -47,7 +47,7 @@ services:
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_NAME=dwhmonitor
-      - DB_USER=apache
+      - DB_USER=${DB_USER:-apache}
       - DB_PASS=${DQ_DB_PASSWORD:?set DQ_DB_PASSWORD in .env}
       - VAULT_ADDR=http://vault:8200
       - VAULT_TOKEN=${VAULT_TOKEN}
