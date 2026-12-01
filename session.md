@@ -3,6 +3,31 @@
 > Sıra: en yeni oturum en üstte. 11. ve 12. oturumlardaki "Sonraki" listeleri o günün durumudur; güncel liste `task.md`'dedir.
 > Not: numaralar 2026-08 kayıtlarında çakışıyordu; ayırt için harf eklendi (11a, 11b, 12a, 12b).
 
+## Oturum 17 — origin/main senkronu, PR #24/#25, kimlik bilgisi ayrıştırma (2026-11-28..30)
+
+### Yapılanlar
+1. **origin/main → sunucu (2026-11-28):** `b0c0e5c` → `900068f` (fast-forward). Yedek `/root/yedekler/pre-sync-20261128/`, eski imaj `rollback-20261128` etiketi (`d2d51d13`). `dwh-monitor` yeni imajla (`7efce8cdd8cc`) çalışıyor; `/health` ok, Prometheus 3/3 up, 6/6 kural ok. `notifications.yaml` yer tutucuda, `enabled: false`.
+2. **PR #24 (docs, `1cde3e3`) ve PR #25 (`b0bcb24`, `DB_USER=${DB_USER:-apache}`) birleşti.** CI dört iş yeşil.
+3. **SuperBI bağlantı kontrolü:** `superbi_ro` ağdan (`dq-postgres:5432`) bağlanıyor; SELECT var, INSERT/DELETE yok. UI testi kullanıcıda (8000 yalnızca sunucuda, SSH tüneli gerekir).
+4. **Postgres rol denetimi:** `dwh_monitor_reader` ve `dwh_monitor_writer` giriş yetkili, parolalı; repo SQL'i bunları `NOLOGIN` tanımlıyor. Son 30 günde kullanım kanıtı bulunamadı, ama `log_connections` kapalıydı, yani kanıt da yok. `log_connections = on` yapıldı (`ALTER SYSTEM`, yeniden başlatma yok). 1–2 hafta sonra loga bakılıp `NOLOGIN` kararı verilecek.
+5. **Yönetici rolü:** `dwh_admin` (süper kullanıcı, giriş yetkili) oluşturuldu. Yönetim işleri artık bu hesapla yapılıyor.
+6. **`apache` parolası döndürüldü (2026-11-30):** `dwh-monitor` yeniden oluşturuldu. Eski parola ile giriş reddediliyor. Collector'ın parolası `databases.yaml` içinde ayrıca tutulduğu için planda atlanmıştı; ilk denemede `AuthenticationError` alındı, satır güncellenip düzeltildi.
+7. **`apache` süper kullanıcılıktan çıkarılamadı:** `apache` bootstrap kullanıcısı; Postgres `NOSUPERUSER` değişikliğini reddetti. Bu nedenle uygulama rolü ayrıldı.
+8. **Test kopyası (`dwhmonitor_test`, üretimin kopyası):** sahiplik devri per-nesne `ALTER ... OWNER` ile yapıldı; `REASSIGN OWNED` kullanılmadı (veritabanı sahipliğini de değiştirebilirdi). Retention'ın gerçek CTE'si, collector INSERT'i, partition prosedürü, DDL reddi ve gerçek giriş test edildi. Test kopyası ve test rolleri silindi.
+9. **Uygulama `dwh_app` rolüne geçirildi:** `monitor` şemasındaki tüm nesneler (tablolar, partition'lar, indeksler, view'lar, sekans) `monitor_owner` (NOLOGIN) sahibinde. `add_monthly_partition` `SECURITY DEFINER`. `dwh_app` yalnızca gerekli yetkilere sahip (SELECT, dwh_health_log'a INSERT/DELETE, arşive INSERT, sekans USAGE, EXECUTE, `pg_read_all_stats`). `.env`'de `DB_USER=dwh_app`, `databases.yaml` `prod-postgresql` kullanıcısı `dwh_app`. Repo `b0bcb24`. Collector 8 metrik yazdı (gecikme 1.8 ms), hata yok.
+10. **Geri dönüş yedekleri:** `/root/yedekler/app-role-20261130/` (geçiş öncesi `dwhmonitor-pre.dump`, eski `.env` ve `databases.yaml`, `dwh_app.pw`), `/root/yedekler/rotate-20261130/`, `/root/yedekler/admin-20261130/`. Hepsi mod 600 veya root-only.
+
+### Bulgular
+- `ALTER ROLE apache NOSUPERUSER` reddedildi; bootstrap kullanıcısı süper kullanıcı olmak zorunda. Bu, rotasyon ile birlikte azaltmanın sınırını belirler.
+- Sekans ve indeks sahipliği tablo devriyle birlikte gider; ayrı `ALTER` gerekmedi.
+- Eski `apache` oturumu (27 Kasım 13:45 UTC'den, boşta, uygulama dışı) açık. Sonlandırılmadı.
+- `DQ_DB_PASSWORD` artık `dwh_app`'in parolası; `postgres` servisinin `POSTGRES_PASSWORD`'ü de aynı değişkeni okuyor (yalnızca ilk kurulumda kullanılır). Ad yanıltıcı, ileride değiştirilmeli.
+
+### Sonraki
+Bkz. `task.md` "Sonraki oturumda yapılacaklar": 1 Aralık 01:00 retention çalışması doğrulanacak, `superbi_ro` döndürmesi, `dwh_monitor_reader`/`writer` kararı, PR #3 için Docker WSL entegrasyonu.
+
+---
+
 ## Oturum 16 — F14 partition, .dockerignore düzeltmesi (PR #23), sunucu imaj dağıtımı, senkron planı (2026-11-27)
 
 ### Yapılanlar
