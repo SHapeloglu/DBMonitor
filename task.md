@@ -133,7 +133,7 @@ Birleşenler (main'de, 2026-11-25 `gh pr list --state merged`): #1, #2, #4, #6, 
 5. **`arsiv_tarihi` indeksi:** export sorgusu tam tarama yapabilir (PR #20 doğrulayıcı notu). Veri büyüdükçe indeks değerlendirilmeli.
 6. **Kalan `10.0.0.x` referansları:** `tests/` (fixture) ve `scripts/vault-init.py` (kod). Ayrı karar gerekir; düşük öncelik.
 7. **K-02 kararı:** kalıcı üretim Vault mı, Vault'u kaldırmak mı (Vault dev modda, sunucuda durdurulmuş).
-8. **Alertmanager alıcısı:** `config/alertmanager.yml` `localhost:5001`; gerçek bir kanal (Slack/e-posta) gerekli. Gizli değerler `.env`'e girer, dokümana değil.
+8. ~~**Alertmanager alıcısı**~~ ✅ **E-posta tamamlandı (2026-12-01, PR #27 `8de9694`):** `default-receiver` `dwhmonitor@powerbi.com.tr` adresine SMTP (`mail.powerbi.com.tr:587`, STARTTLS) ile gönderiyor. Parola sunucuda `config/secrets/smtp_password` (mod 600, `nobody` sahibi), repo'da yok. Test alarmı: 1 gönderildi, 0 hata. Slack/webhook kanalları sırada (webhook adresi bekleniyor).
 9. **Disk (%92, 17 GB boş):** restic politikası mevcut (`/opt/yedek/restic_yedek.sh`, gece `forget --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune`). Disk baskısının kaynağı başka projelerin verileri ve imajları; onlara dokunulmaz.
 10. Uzak DB'lerde `etl_svc` hesaplarının şifrelerini değiştir (DBA işi) ve adapter'ları `enabled: true` yap.
 11. Harici disk kopyasının (Windows, aylık) çalıştığını doğrula; sunucudan doğrulanamıyor.
@@ -186,4 +186,5 @@ Birleşenler (main'de, 2026-11-25 `gh pr list --state merged`): #1, #2, #4, #6, 
 | 2026-11-25 | PR #8 Helm chart | merge `66c3d48` (CI commit `55c6c2c`: `helm lint` + `helm template`); doğrulayıcı PASS_WITH_NOTES |
 | 2026-11-25 | PR #20 JSONL export düzeltmesi | Aynı saatteki turlarda satır tekrarı giderildi (gerçek PostgreSQL: 53 → 28); doğrulayıcı PASS_WITH_NOTES |
 | 2026-11-25 | Doküman durumu (PR #19) | Md dosyaları `b0c0e5c` durumuna göre güncellendi, doğrulayıcı PASS_WITH_NOTES |
+| 2026-12-01 | Alertmanager e-posta alıcısı (PR #27) | `default-receiver` e-posta (`mail.powerbi.com.tr:587`, STARTTLS); parola `config/secrets/` (sunucu, mod 600, gitignore'lu); test alarmı gönderildi, `alertmanager_notifications_failed_total{email}` = 0 |
 | 2026-11-25 | İç adres temizliği | `docs/config`, `helm/files/config`, `README.md`, `config/databases.example.yaml`, `config/notifications.yaml`: IP ve kurumsal adresler yer tutucuya çevrildi |
