@@ -18,3 +18,4 @@ docs/
 venv
 *.md
 sql/
+config/secrets/

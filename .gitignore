@@ -23,3 +23,5 @@ archive/
 
 # Secrets (gerçek değerler; örnek: config/databases.example.yaml)
 config/databases.yaml
+# Sunucuya özel parolalar (ör. SMTP); repo'ya girmez
+config/secrets/

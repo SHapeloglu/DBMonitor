@@ -1,5 +1,12 @@
 global:
   resolve_timeout: 5m
+  # E-posta: SMTP parolası repo'da değil; sunucuda config/secrets/smtp_password (mod 600),
+  # compose ile /etc/alertmanager/secrets/ altına bağlanır.
+  smtp_smarthost: 'mail.powerbi.com.tr:587'
+  smtp_from: 'dwhmonitor@powerbi.com.tr'
+  smtp_auth_username: 'dwhmonitor@powerbi.com.tr'
+  smtp_auth_password_file: '/etc/alertmanager/secrets/smtp_password'
+  smtp_require_tls: true
 
 route:
   receiver: 'default-receiver'
@@ -10,10 +17,8 @@ route:
 
 receivers:
   - name: 'default-receiver'
-    webhook_configs:
-      # KARAR BEKLİYOR: localhost konteynerin kendisidir; gerçek alıcı adresiyle değiştirilmeli.
-      # (Compose'da 5001 portunu dinleyen servis yok; bu URL'ye gönderim başarısız olur.)
-      - url: 'http://localhost:5001/alerts'
+    email_configs:
+      - to: 'dwhmonitor@powerbi.com.tr'
         send_resolved: true
 
 # critical uyarı aktifken aynı db_type/host/db_name için warning bastırılır.
