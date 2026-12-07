@@ -29,6 +29,7 @@ services:
       - "127.0.0.1:5433:5432"
     networks:
       - dwh-net
+      - ortak-db
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U apache -d dwhmonitor"]
       interval: 10s
@@ -56,6 +57,7 @@ services:
         condition: service_healthy
     networks:
       - dwh-net
+      - ortak-db
     restart: unless-stopped
 
   prometheus:
@@ -97,6 +99,11 @@ services:
 networks:
   dwh-net:
     driver: bridge
+  # Ortak DB'ler (postgres-ortak, mysql-ortak) bu ağda; izleme ve SuperBI buradan erişir.
+  # Sunucuda önceden var (external). Yerelde yoksa: docker network create ortak-db
+  ortak-db:
+    external: true
+    name: ortak-db
 
 volumes:
   pg_data:
