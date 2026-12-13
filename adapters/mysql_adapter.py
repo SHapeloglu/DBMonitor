@@ -39,7 +39,7 @@ HASSAS_KOLONLAR = [
     "password", "parola", "sifre", "passwd",
     "credit_card", "kredi_kart", "kart_no",
     "ssn", "tc_kimlik", "tckn", "iban", "banka",
-    "token", "secret", "api_key",
+    "token", "secret", "api_key", "smtp_pass", "smtp_password",
 ]
 
 # Bu sayıdan büyük tablolarda NULL taraması yapılmaz: her kolon için tam tablo sayımı çok yavaştır. 500 bin satır, performans ile kapsam arasında pratik bir dengedir.
