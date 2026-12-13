@@ -400,7 +400,10 @@ class PostgreSQLAdapter(DBAdapter):
         HASSAS = ["password","parola","sifre","passwd","credit_card","kredi_kart",
                   "kart_no","ssn","tc_kimlik","tckn","iban","banka","token","secret","api_key"]
         # Kolon adına bakılır; içerik taranmaz. Bu yüzden sadece bir ipucudur, kesin hassas veri kanıtı değildir.
-        sql = """
+        # İsteğe bağlı kapsam: config'te sensitive_schemas listesi varsa yalnızca bu şemalar taranır. Yoksa tüm kullanıcı şemaları taranır (eski davranış).
+        schemas = self.config.get("sensitive_schemas") or []
+        schema_filter = "AND table_schema = ANY(%s)" if schemas else ""
+        sql = f"""
             SELECT
                 table_schema || '.' || table_name AS tablo,
                 column_name,
@@ -408,13 +411,15 @@ class PostgreSQLAdapter(DBAdapter):
             FROM information_schema.columns
             WHERE
                 table_schema NOT IN ('pg_catalog','information_schema','monitor')
+                {schema_filter}
                 AND LOWER(column_name) = ANY(%s)
             ORDER BY table_schema, table_name, column_name
             LIMIT 30
         """
+        params = ([str(s) for s in schemas], HASSAS) if schemas else (HASSAS,)
         results = []
         with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-            cur.execute(sql, (HASSAS,))
+            cur.execute(sql, params)
             rows = cur.fetchall()
 
         if not rows:

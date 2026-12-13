@@ -20,6 +20,7 @@ databases:
     connect_timeout_s: 10
     query_timeout_s: 30
     enabled: true
+    # sensitive_schemas: [dwh, dwh_stage]   # İsteğe bağlı: FR-SEC-01 yalnızca bu şemalarda arar. Yoksa tüm kullanıcı şemaları taranır.
     credentials:
       user: <KULLANICI>
       password: <PAROLA>

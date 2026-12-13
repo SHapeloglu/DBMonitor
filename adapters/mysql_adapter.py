@@ -404,6 +404,14 @@ class MySQLAdapter(DBAdapter):
         """FR-SEC-01: HASSAS_KOLONLAR listesindeki adları information_schema.COLUMNS içinde arar. Sadece kolon adına bakar, veriye bakmaz."""
         # Her kolon adı için bir %s yer tutucusu üretilir. Değerler parametre olarak gönderilir, böylece SQL enjeksiyonu önlenir.
         placeholders = ",".join(["%s"] * len(HASSAS_KOLONLAR))
+        # İsteğe bağlı kapsam: config'te sensitive_schemas listesi varsa yalnızca bu şemalar taranır. Yoksa tüm kullanıcı şemaları taranır (eski davranış).
+        schemas = self.config.get("sensitive_schemas") or []
+        schema_filter = ""
+        params: tuple = ()
+        if schemas:
+            schema_placeholders = ",".join(["%s"] * len(schemas))
+            schema_filter = f"AND TABLE_SCHEMA IN ({schema_placeholders})"
+            params = tuple(str(s) for s in schemas)
         sql = f"""
             SELECT
                 CONCAT(TABLE_SCHEMA, '.', TABLE_NAME) AS tablo,
@@ -412,11 +420,12 @@ class MySQLAdapter(DBAdapter):
             FROM information_schema.COLUMNS
             WHERE
                 TABLE_SCHEMA NOT IN ('mysql','information_schema','performance_schema','sys','monitor')
+                {schema_filter}
                 AND LOWER(COLUMN_NAME) IN ({placeholders})
             ORDER BY TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME
             LIMIT 30
         """
-        rows = self._fetchall(sql, tuple(HASSAS_KOLONLAR))
+        rows = self._fetchall(sql, params + tuple(HASSAS_KOLONLAR))
         if not rows:
             return [self._ok("FR-SEC-01", "hassas_kolon", "Maskelenmemiş hassas kolon adı yok")]
         results = []
