@@ -402,6 +402,9 @@ class MySQLAdapter(DBAdapter):
 
     def _check_sensitive_columns(self) -> list[MetricSchema]:
         """FR-SEC-01: HASSAS_KOLONLAR listesindeki adları information_schema.COLUMNS içinde arar. Sadece kolon adına bakar, veriye bakmaz."""
+        # sensitive_check: false ise bu DB için kontrol atlanır (paylaşımlı instance'larda diğer ekiplerin şemaları için).
+        if self.config.get("sensitive_check") is False:
+            return []
         # Her kolon adı için bir %s yer tutucusu üretilir. Değerler parametre olarak gönderilir, böylece SQL enjeksiyonu önlenir.
         placeholders = ",".join(["%s"] * len(HASSAS_KOLONLAR))
         # İsteğe bağlı kapsam: config'te sensitive_schemas listesi varsa yalnızca bu şemalar taranır. Yoksa tüm kullanıcı şemaları taranır (eski davranış).

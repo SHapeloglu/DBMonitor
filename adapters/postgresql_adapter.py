@@ -399,6 +399,9 @@ class PostgreSQLAdapter(DBAdapter):
         """FR-SEC-01: Adı hassas veri gibi görünen kolonları (parola, kart no, TCKN, IBAN vb.) bulur. Sadece kolon adına bakar; veri içeriğini okumaz."""
         HASSAS = ["password","parola","sifre","passwd","credit_card","kredi_kart",
                   "kart_no","ssn","tc_kimlik","tckn","iban","banka","token","secret","api_key"]
+        # sensitive_check: false ise bu DB için kontrol atlanır (paylaşımlı instance'larda diğer ekiplerin şemaları için).
+        if self.config.get("sensitive_check") is False:
+            return []
         # Kolon adına bakılır; içerik taranmaz. Bu yüzden sadece bir ipucudur, kesin hassas veri kanıtı değildir.
         # İsteğe bağlı kapsam: config'te sensitive_schemas listesi varsa yalnızca bu şemalar taranır. Yoksa tüm kullanıcı şemaları taranır (eski davranış).
         schemas = self.config.get("sensitive_schemas") or []

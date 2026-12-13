@@ -48,3 +48,17 @@ def test_postgresql_sensitive_schemas_passes_schema_array():
     sql, params = cur.execute.call_args[0]
     assert "table_schema = ANY(%s)" in sql
     assert params[0] == ["dwh"]
+
+
+def test_mysql_sensitive_check_false_skips_query():
+    adapter = _mysql({"sensitive_check": False})
+    assert adapter._check_sensitive_columns() == []
+    adapter._fetchall.assert_not_called()
+
+
+def test_postgresql_sensitive_check_false_skips_query():
+    adapter = PostgreSQLAdapter({"name": "t", "host": "h", "port": 5432, "db_name": "d",
+                                 "db_type": "postgresql", "sensitive_check": False})
+    adapter._conn = MagicMock()
+    assert adapter._check_sensitive_columns() == []
+    adapter._conn.cursor.assert_not_called()
