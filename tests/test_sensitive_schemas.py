@@ -50,6 +50,11 @@ def test_postgresql_sensitive_schemas_passes_schema_array():
     assert params[0] == ["dwh"]
 
 
+def test_smtp_pass_is_in_sensitive_list():
+    assert "smtp_pass" in HASSAS_KOLONLAR
+    assert "smtp_password" in HASSAS_KOLONLAR
+
+
 def test_mysql_sensitive_check_false_skips_query():
     adapter = _mysql({"sensitive_check": False})
     assert adapter._check_sensitive_columns() == []
