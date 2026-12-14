@@ -21,6 +21,11 @@ scrape_configs:
     scrape_interval: 30s
     scrape_timeout: 10s
     metrics_path: '/metrics'
+    # API_KEY tanımlıysa /metrics X-API-Key ister (api/auth.py). Anahtar dosyadan okunur, yapılandırmaya yazılmaz.
+    http_headers:
+      X-API-Key:
+        files:
+          - /etc/prometheus/api_key
 
   - job_name: 'prometheus'
     static_configs:
