@@ -52,6 +52,8 @@ services:
       - DB_PASS=${DQ_DB_PASSWORD:?set DQ_DB_PASSWORD in .env}
       - VAULT_ADDR=http://vault:8200
       - VAULT_TOKEN=${VAULT_TOKEN}
+      # Boşsa API kimlik doğrulaması kapalıdır (api/auth.py). Üretimde .env içinde tanımlayın.
+      - API_KEY=${API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -68,6 +70,8 @@ services:
     volumes:
       - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./config/prometheus/rules:/etc/prometheus/rules:ro
+      # /metrics için X-API-Key değeri; dosya sunucuda oluşturulur (mod 600), git'e girmez.
+      - ./config/secrets/api_key:/etc/prometheus/api_key:ro
       - prometheus_data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
