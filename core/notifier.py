@@ -8,9 +8,11 @@ DB'ye özgü mail SP'lerine (sp_send_dbmail, UTL_MAIL vb.) bağımlılık yok.
 
 from __future__ import annotations
 
+import ast
 import html
 import json
 import logging
+import operator
 import smtplib
 import ssl
 from email.mime.multipart import MIMEMultipart
@@ -102,32 +104,90 @@ class Notifier:
 
     def _filter(self, metrics: list[MetricSchema], threshold: str) -> list[MetricSchema]:
         """
-        Threshold string'ini güvenli eval ile değerlendir.
+        Threshold ifadesini değerlendirir. eval kullanılmaz: ifade ast ile ayrıştırılır
+        ve yalnızca izinli düğümler (karşılaştırma, and/or/not, sabit, bilinen değişken)
+        yorumlanır. Diğer her şey ValueError ile reddedilir.
 
         Desteklenen ifadeler:
           "severity >= 3"
           "severity == 3 and kategori == 'guvenlik'"
           "sonuc == 'ERROR'"
         """
+        try:
+            tree = ast.parse(threshold, mode="eval")
+            _threshold_dogrula(tree)
+        except (SyntaxError, ValueError) as exc:
+            logger.warning("Threshold geçersiz '%s': %s", threshold, exc)
+            return []
+
         result = []
         for m in metrics:
+            degiskenler = {
+                "severity": m.severity,
+                "kategori": m.kategori,
+                "sonuc":    m.sonuc,
+                "db_type":  m.db_type,
+            }
             try:
-                match = eval(
-                    threshold,
-                    # DİKKAT: eval, sadece bu kuralları okumak için kullanılır. Yerleşik fonksiyonlar kapatılmıştır ama bu tam bir güvenli alan (sandbox) değildir; threshold metni sadece güvenilen ayar dosyasından gelmelidir.
-                    {"__builtins__": {}},
-                    {
-                        "severity": m.severity,
-                        "kategori": m.kategori,
-                        "sonuc":    m.sonuc,
-                        "db_type":  m.db_type,
-                    },
-                )
-                if match:
+                if _threshold_degerlendir(tree.body, degiskenler):
                     result.append(m)
             except Exception as exc:
-                logger.warning("Threshold eval hatası '%s': %s", threshold, exc)
+                logger.warning("Threshold değerlendirme hatası '%s': %s", threshold, exc)
         return result
+
+
+# ------------------------------------------------------------------
+# Threshold ifadesi: güvenli ayrıştırıcı (eval yerine)
+# ------------------------------------------------------------------
+
+_IZINLI_KARSILASTIRMA = {
+    ast.Eq: operator.eq, ast.NotEq: operator.ne,
+    ast.Lt: operator.lt, ast.LtE: operator.le,
+    ast.Gt: operator.gt, ast.GtE: operator.ge,
+}
+_IZINLI_DEGISKENLER = frozenset({"severity", "kategori", "sonuc", "db_type"})
+
+
+def _threshold_dogrula(tree: ast.Expression) -> None:
+    """İzinli olmayan düğüm görürse ValueError fırlatır."""
+    for dugum in ast.walk(tree):
+        if isinstance(dugum, (ast.Expression, ast.BoolOp, ast.And, ast.Or,
+                              ast.UnaryOp, ast.Not, ast.Compare, ast.Load)):
+            continue
+        if isinstance(dugum, tuple(_IZINLI_KARSILASTIRMA)):
+            continue
+        if isinstance(dugum, ast.Name):
+            if dugum.id not in _IZINLI_DEGISKENLER:
+                raise ValueError(f"Bilinmeyen değişken: {dugum.id}")
+            continue
+        if isinstance(dugum, ast.Constant) and isinstance(dugum.value, (str, int, float, bool, type(None))):
+            continue
+        raise ValueError(f"İzin verilmeyen ifade: {type(dugum).__name__}")
+
+
+def _threshold_degerlendir(dugum: ast.AST, degiskenler: dict) -> bool:
+    if isinstance(dugum, ast.BoolOp):
+        sonuclar = (_threshold_degerlendir(v, degiskenler) for v in dugum.values)
+        return all(sonuclar) if isinstance(dugum.op, ast.And) else any(sonuclar)
+    if isinstance(dugum, ast.UnaryOp) and isinstance(dugum.op, ast.Not):
+        return not _threshold_degerlendir(dugum.operand, degiskenler)
+    if isinstance(dugum, ast.Compare):
+        sol = _threshold_deger(dugum.left, degiskenler)
+        for op, sag_dugum in zip(dugum.ops, dugum.comparators):
+            sag = _threshold_deger(sag_dugum, degiskenler)
+            if not _IZINLI_KARSILASTIRMA[type(op)](sol, sag):
+                return False
+            sol = sag
+        return True
+    raise ValueError(f"Boolean olmayan ifade: {type(dugum).__name__}")
+
+
+def _threshold_deger(dugum: ast.AST, degiskenler: dict):
+    if isinstance(dugum, ast.Name):
+        return degiskenler[dugum.id]
+    if isinstance(dugum, ast.Constant):
+        return dugum.value
+    raise ValueError(f"Değer olmayan ifade: {type(dugum).__name__}")
 
     # ------------------------------------------------------------------
     # Dispatch
