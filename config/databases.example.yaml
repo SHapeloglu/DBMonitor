@@ -22,6 +22,7 @@ databases:
     enabled: true
     # sensitive_schemas: [dwh, dwh_stage]   # İsteğe bağlı: FR-SEC-01 yalnızca bu şemalarda arar. Yoksa tüm kullanıcı şemaları taranır.
     # sensitive_check: false                # İsteğe bağlı: bu DB için FR-SEC-01'i tamamen kapatır.
+    # sensitive_exclude: [dq.users.password]  # İsteğe bağlı: "şema.tablo.kolon" bulgusunu FR-SEC-01'den muaf tutar (ör. hash'lenmiş parola).
     credentials:
       user: <KULLANICI>
       password: <PAROLA>

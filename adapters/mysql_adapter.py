@@ -415,6 +415,12 @@ class MySQLAdapter(DBAdapter):
             schema_placeholders = ",".join(["%s"] * len(schemas))
             schema_filter = f"AND TABLE_SCHEMA IN ({schema_placeholders})"
             params = tuple(str(s) for s in schemas)
+        # sensitive_exclude: "şema.tablo.kolon" listesi; bilinen ve kabul edilmiş bulgular (ör. hash'lenmiş parola kolonu) atlanır.
+        exclude = [str(x).lower() for x in (self.config.get("sensitive_exclude") or [])]
+        exclude_filter = ""
+        if exclude:
+            exclude_placeholders = ",".join(["%s"] * len(exclude))
+            exclude_filter = f"AND LOWER(CONCAT(TABLE_SCHEMA, '.', TABLE_NAME, '.', COLUMN_NAME)) NOT IN ({exclude_placeholders})"
         sql = f"""
             SELECT
                 CONCAT(TABLE_SCHEMA, '.', TABLE_NAME) AS tablo,
@@ -425,10 +431,11 @@ class MySQLAdapter(DBAdapter):
                 TABLE_SCHEMA NOT IN ('mysql','information_schema','performance_schema','sys','monitor')
                 {schema_filter}
                 AND LOWER(COLUMN_NAME) IN ({placeholders})
+                {exclude_filter}
             ORDER BY TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME
             LIMIT 30
         """
-        rows = self._fetchall(sql, params + tuple(HASSAS_KOLONLAR))
+        rows = self._fetchall(sql, params + tuple(HASSAS_KOLONLAR) + tuple(exclude))
         if not rows:
             return [self._ok("FR-SEC-01", "hassas_kolon", "Maskelenmemiş hassas kolon adı yok")]
         results = []

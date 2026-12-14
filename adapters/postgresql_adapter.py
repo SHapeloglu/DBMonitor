@@ -407,6 +407,11 @@ class PostgreSQLAdapter(DBAdapter):
         # İsteğe bağlı kapsam: config'te sensitive_schemas listesi varsa yalnızca bu şemalar taranır. Yoksa tüm kullanıcı şemaları taranır (eski davranış).
         schemas = self.config.get("sensitive_schemas") or []
         schema_filter = "AND table_schema = ANY(%s)" if schemas else ""
+        # sensitive_exclude: "şema.tablo.kolon" listesi; bilinen ve kabul edilmiş bulgular atlanır.
+        exclude = [str(x).lower() for x in (self.config.get("sensitive_exclude") or [])]
+        exclude_filter = ""
+        if exclude:
+            exclude_filter = "AND LOWER(table_schema || '.' || table_name || '.' || column_name) <> ALL(%s)"
         sql = f"""
             SELECT
                 table_schema || '.' || table_name AS tablo,
@@ -417,10 +422,13 @@ class PostgreSQLAdapter(DBAdapter):
                 table_schema NOT IN ('pg_catalog','information_schema','monitor')
                 {schema_filter}
                 AND LOWER(column_name) = ANY(%s)
+                {exclude_filter}
             ORDER BY table_schema, table_name, column_name
             LIMIT 30
         """
-        params = ([str(s) for s in schemas], HASSAS) if schemas else (HASSAS,)
+        params: tuple = ([str(s) for s in schemas], HASSAS) if schemas else (HASSAS,)
+        if exclude:
+            params = params + (exclude,)
         results = []
         with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(sql, params)
