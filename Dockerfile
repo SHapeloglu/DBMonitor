@@ -11,6 +11,9 @@ RUN apt-get update && apt-get install -y curl gnupg2 && \
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
+# Konteyner root olarak çalışmaz. Bağlanan ./config ve ./archive klasörlerinin içeriği uid 10001 tarafından okunabilir/yazılabilir olmalı.
+RUN groupadd -r -g 10001 app && useradd -r -u 10001 -g app -d /app -s /usr/sbin/nologin app
+COPY --chown=app:app . .
+USER app
 EXPOSE 8005
 CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8005"]
