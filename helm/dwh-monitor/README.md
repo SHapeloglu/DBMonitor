@@ -56,7 +56,7 @@ curl -s http://127.0.0.1:8005/health
 
 ## Config dosyaları
 
-`files/config/` altındaki `databases.yaml`, `notifications.yaml`, `retention.yaml` chart ile birlikte gelir. Bunlar `config/` klasöründeki dosyaların **temizlenmiş kopyalarıdır**:
+`files/config/` altındaki `databases.yaml`, `notifications.example.yaml`, `retention.yaml` chart ile birlikte gelir. `notifications.yaml` git'e girmez (`.gitignore`); yerelde `files/config/notifications.yaml` varsa o kullanılır, yoksa `.example` dosyası. Bunlar `config/` klasöründeki dosyaların **temizlenmiş kopyalarıdır**:
 
 - Tüm `password`, `user`, `smtp_*`, `Authorization` değerleri `REPLACE_ME` yapıldı.
 - Tüm izleme hedefleri ve bildirim kanalları `enabled: false`.

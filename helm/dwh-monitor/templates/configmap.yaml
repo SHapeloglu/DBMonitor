@@ -11,7 +11,7 @@ data:
   databases.yaml: |
 {{ .Files.Get "files/config/databases.yaml" | indent 4 }}
   notifications.yaml: |
-{{ .Files.Get "files/config/notifications.yaml" | indent 4 }}
+{{ (.Files.Get "files/config/notifications.yaml" | default (.Files.Get "files/config/notifications.example.yaml")) | indent 4 }}
   retention.yaml: |
 {{ .Files.Get "files/config/retention.yaml" | indent 4 }}
 {{- end }}
