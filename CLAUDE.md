@@ -10,10 +10,11 @@
 - Doküman değişince `task.md` durumu, `session.md` günlüğü ve ilgili PR numarası birlikte güncellenir. Durum yazarken kodu/`git log`'u kontrol et; hafızadan yazma.
 - Sunucu (Contabo): `/opt/dwh-db-monitor`, compose proje adı aynı klasör. Servis adları `postgres`, `dwh-monitor`, `prometheus`, `alertmanager`, `vault`. `dwh-monitor` imajı yerel build'dir (`build: .`); kod değişince `docker compose build dwh-monitor` gerekir, değişmediyse `up -d --no-build` yeterli.
 
-## Güncel durum (2026-11-25)
-- main (`b0c0e5c`): PR #1, #2, #4, #6, #7, #9, #10, #11, #12, #13, #14, #16, #17, #18 birleşti (`gh pr list --state merged`, 2026-11-25). #2 retention tek CTE + `batch_size` doğrulaması (`b0c0e5c`); #18 sır dosyaları git'ten çıkarıldı (`587146d`).
-- Açık taslak PR'lar (2026-11-25, DRAFT): #3 MSSQL (CI geçti, gerçek MSSQL testi yok), #8 Helm (CI geçti, `helm lint` yok), #15 ajan kapsam koruyucusu (CI test başarısız). #5 kapatıldı (#18 ile değiştirildi). Ayrıntı: `task.md`.
-- Sunucu (Contabo) 2026-11-25'te `origin/main` `b0c0e5c` ile dağıtıldı. Compose parolaları `.env`'den okuyor (`DQ_DB_PASSWORD`, `VAULT_TOKEN`). Dağıtım öncesi yedek: `/root/yedekler/pre-deploy-20261125-1308`. Parolalar henüz döndürülmedi.
+## Güncel durum (2026-12-15)
+- main: PR #30–#36 birleşti (FR-SEC-01 kapsam, API anahtarı, root olmayan konteyner, notifier `eval` kaldırma, `sensitive_exclude`, silme kuralı). Son: PR #36 (`bda9ce5`). Ayrıntı: `task.md` ve `session.md` Oturum 13.
+- Sunucu (Contabo) `dwh-monitor` kodu `33e9f17` (PR #35) ile çalışıyor; mysql-ortak için `sensitive_exclude` aktif. Rollback imajları kaldırıldı; güncel imajın yedeği D: üzerinde (`/mnt/d/YEDEK1T/dwh-monitor-imajlar-20261215/`).
+- Açık taslak PR: #3 MSSQL (gerçek MSSQL testi yok).
+- Parolalar: `apache` döndürüldü (2026-11-30); `superbi_ro`, `etl_svc` ve SMTP kararı bekliyor (`task.md` 1. madde).
 - main'de `DB_USER` varsayılanı `apache` (`api/main.py`, PR #9). Döndürme sonrası `.env` güncellenip `dwh-monitor` yeniden başlatılmalı.
 - Adapter'lar (PostgreSQL hariç) `enabled: false` (`task.md` Faz 4–5); uzak DB şifreleri placeholder.
 
