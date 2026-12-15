@@ -25,3 +25,5 @@ archive/
 config/databases.yaml
 # Sunucuya özel parolalar (ör. SMTP); repo'ya girmez
 config/secrets/
+*.yedek-*
+*.yedek
