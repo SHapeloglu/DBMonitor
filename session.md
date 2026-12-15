@@ -266,3 +266,24 @@ Production'da şifreler düz text'te, Git repo'ya push olabiliyor.
 1. F6-01 — Kubernetes Helm chart
 2. Rakip analizi (Datadog, Grafana, SolarWinds, OpsRamp)
 3. F3-04/05/06 — API log endpoints (/logs, /logs/summary, /adapters)
+
+---
+
+## Oturum 13 — FR-SEC-01 muafiyeti ve imaj temizliği (2026-12-13..15)
+
+### Yapılanlar
+- PR #30, #31: FR-SEC-01 kapsam kontrolü (`sensitive_schemas`, `sensitive_check`), `smtp_pass` kuralı.
+- PR #32, #33, #34: API anahtarı zorunluluğu, konteyner uid 10001, notifier `eval` kaldırma.
+- DQ PR #27: PII anahtar kelime düzeltmesi birleşti ve `dq-web` yeniden derlendi (`3603c41`). Konteyner 14:44 UTC'de manuel durduruldu; `docker start` ile geri açıldı, `/login` 200.
+- PR #35: `sensitive_exclude` (şema.tablo.kolon muafiyeti). Sunucuda mysql-ortak için `dq.users.password` ve `dq.alert_settings.smtp_pass` muaf tutuldu; sonraki çalışmalar `OK`.
+- PR #36: CLAUDE.md'ye silme kuralı (önce yedek, sonra onaylı silme).
+- Rollback imajları sunucudan kaldırıldı. `dq-web:rollback-20261214` silinmeden önce D: yedeği (`/mnt/d/YEDEK1T/dq-imajlar-20261215/`) SHA256 ile doğrulandı ve config blob'u kontrol edildi.
+
+### Hatalar ve Dersler
+- dwh-monitor rollback imajları silinmeden önce yedeklenmedi. Kural PR #36 ile CLAUDE.md'ye eklendi.
+- `dq-web` durdurma kaynağı kanıtlanamadı (`hasBeenManuallyStopped=true`, root oturumu açık). Kayıt altına alındı.
+- Yerel shell'de `docker` yok; sunucuya `ssh contabo` ile erişildi.
+
+### Açık Noktalar
+- `config/notifications.yaml` git'te takipli (yer tutucu içeriyor). Sır kuralı kapsamına alınması için ayrı PR bekliyor.
+- `smtp_pass` muafiyeti: tablo boş. Tabloya değer yazılırsa muafiyet gerçek bir sızıntıyı gizler; periyodik kontrol önerildi.

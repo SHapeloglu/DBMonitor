@@ -130,7 +130,7 @@ Birleşenler (main'de, 2026-11-25 `gh pr list --state merged`): #1, #2, #4, #6, 
 1a. **`dwh_monitor_reader` / `dwh_monitor_writer` kararı:** `log_connections = on` (2026-11-30). 1–2 hafta sonra loga bakılır; kullanım yoksa `NOLOGIN`'e çevrilir, sonra kaldırma değerlendirilir. `reader` 29, `writer` 2 tabloya yetkili, sadeleştirme gerekebilir.
 1b. **Eski `apache` oturumu:** 27 Kasım'dan boşta kalmış, uygulama dışı oturum. Sonlandırma kararı bekliyor.
 1c. **1 Aralık 01:00 retention:** dwh_app ile ilk gerçek ay sonu çalışması; logdan doğrulanacak (`Archive batch` satırları, hata yok).
-2. **Geri alma imajı (ertelendi, kullanıcı kararı 2026-11-27):** `dwh-db-monitor-dwh-monitor:rollback-20261125` bu aşamada silinmiyor. İçinde eski `databases.yaml` ve sabit parola varsayılanı var; döndürmeden sonra yeniden değerlendirilecek.
+2. **Geri alma imajları (güncel, 2026-12-15):** Sunucudaki `dwh-db-monitor-dwh-monitor` rollback imajları kaldırıldı (`rollback-20261128`, `rollback-20261214`, `rollback-notifier-20261214`; `rollback-20261125` 2026-12-14 kontrolünde zaten yoktu). Geri dönüş noktası yerine güncel imajın yedeği tutuluyor: `/mnt/d/YEDEK1T/dwh-monitor-imajlar-20261215/dwh-monitor-latest.tar.gz`. Yeni sürüm çıkınca eski yedek, yeni yedek alınmadan kaldırılmaz (CLAUDE.md silme kuralı).
 3. **PR #3:** gerçek SQL Server (staging) testi, sonra birleştirme.
 4. **Helm kümede test:** `helm install --dry-run` bir Kubernetes kümesinde yapılmalı (CI'da yok).
 5. **`arsiv_tarihi` indeksi:** export sorgusu tam tarama yapabilir (PR #20 doğrulayıcı notu). Veri büyüdükçe indeks değerlendirilmeli.
@@ -195,3 +195,11 @@ Birleşenler (main'de, 2026-11-25 `gh pr list --state merged`): #1, #2, #4, #6, 
 | 2026-11-25 | Doküman durumu (PR #19) | Md dosyaları `b0c0e5c` durumuna göre güncellendi, doğrulayıcı PASS_WITH_NOTES |
 | 2026-12-01 | Alertmanager e-posta alıcısı (PR #27) | `default-receiver` e-posta (`mail.powerbi.com.tr:587`, STARTTLS); parola `config/secrets/` (sunucu, mod 600, gitignore'lu); test alarmı gönderildi, `alertmanager_notifications_failed_total{email}` = 0 |
 | 2026-11-25 | İç adres temizliği | `docs/config`, `helm/files/config`, `README.md`, `config/databases.example.yaml`, `config/notifications.yaml`: IP ve kurumsal adresler yer tutucuya çevrildi |
+| 2026-12-13..14 | FR-SEC-01 kapsam kontrolü (PR #30, #31) | `sensitive_schemas` (şema filtresi) ve `sensitive_check: false` (DB bazlı kapatma); `smtp_pass` kolon adı kuralı; PostgreSQL ve MySQL adapter'ları |
+| 2026-12-14 | API anahtarı zorunluluğu (PR #32) | `X-API-Key` zorunlu; Prometheus `dwh-metrics` job `http_headers` ile anahtarı dosyadan okur (`config/secrets/api_key`, mod 400) |
+| 2026-12-14 | Konteyner root değil (PR #33) | `dwh-monitor` uid 10001 (`app`) ile çalışır; `docker compose up -d --force-recreate` ile yüklendi |
+| 2026-12-14 | Notifier `eval` kaldırma (PR #34) | `core/notifier.py` threshold ifadesi için izinli AST değerlendiricisi; `eval` yok |
+| 2026-12-14 | FR-SEC-01 bilinen bulgu muafiyeti (PR #35) | `sensitive_exclude: ["şema.tablo.kolon"]`; sunucuda mysql-ortak için `dq.users.password` ve `dq.alert_settings.smtp_pass` muaf (tablo boş, değer yok). 16:00–22:00 çalışmaları `OK`. Yedek `/root/yedekler/databases-pre-smtp-exclude-*.yaml` |
+| 2026-12-14 | DQ PR #27 (DQ deposu) | PII anahtar kelime düzeltmesi birleşti (`3603c41`); `dq-web` yeniden derlendi ve çalışıyor; `/login` 200 |
+| 2026-12-14 | Silme kuralı (PR #36) | CLAUDE.md: silmeden önce yedek ve onay zorunlu (`bda9ce5`) |
+| 2026-12-15 | Rollback imajları temizliği | `dwh-db-monitor-dwh-monitor:rollback-notifier-20261214`, `rollback-20261214`, `rollback-20261128` ve `dq-web:rollback-20261214` sunucudan kaldırıldı (ID ile, prune yok). Yalnızca `dq-web` yedeği D:'de doğrulandı (`/mnt/d/YEDEK1T/dq-imajlar-20261215/`); dwh-monitor silinmeden önce yedeklenmedi (hata). Güncel dwh-monitor imajı `/mnt/d/YEDEK1T/dwh-monitor-imajlar-20261215/` altında (SHA256 doğrulu) |
