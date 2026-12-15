@@ -108,7 +108,7 @@ Karşılaştırılacak ürünler: Datadog, Grafana, SolarWinds, OpsRamp ve diğe
 | K-04 | MySQL edition | ✅ Community | INFORMATION_SCHEMA + performance_schema |
 | K-05 | Teradata BRD | ⬜ Açık | Rakip analizi sonrası |
 | K-06 | Cold storage backend | ⬜ Açık | S3, Azure Blob, yerel |
-| K-07 | /metrics endpoint auth | 🔄 API Key | PR #6 (MERGED). `API_KEY` tanımlıysa `X-API-Key` zorunlu (`api/auth.py`). Prometheus scrape (`config/prometheus/prometheus.yml`, job `dwh-metrics`) başlık göndermiyor (2026-11-24 kod kontrolü: job'da header/authorization tanımı yok); `API_KEY` tanımlıysa scrape 401 alır (sunucudaki `API_KEY` durumu doğrulanmadı). Bearer JWT / IP whitelist yapılmadı |
+| K-07 | /metrics endpoint auth | ✅ API Key (2026-12-14) | PR #6 (MERGED). `API_KEY` tanımlıysa `X-API-Key` zorunlu (`api/auth.py`). PR #32 (2026-12-14): compose `API_KEY`'i `.env`'den konteynere geçirir, Prometheus job `dwh-metrics` anahtarı `X-API-Key` başlığıyla dosyadan (`/etc/prometheus/api_key`, `config/secrets/api_key`) gönderir. Sunucuda doğrulandı: `.env`'de `API_KEY` dolu, anahtarsız `/metrics` 401, `/health` 200, Prometheus hedefleri up (alertmanager, dwh-metrics, prometheus). Bearer JWT / IP whitelist yapılmadı |
 
 ---
 
@@ -195,3 +195,19 @@ Birleşenler (main'de, 2026-11-25 `gh pr list --state merged`): #1, #2, #4, #6, 
 | 2026-11-25 | Doküman durumu (PR #19) | Md dosyaları `b0c0e5c` durumuna göre güncellendi, doğrulayıcı PASS_WITH_NOTES |
 | 2026-12-01 | Alertmanager e-posta alıcısı (PR #27) | `default-receiver` e-posta (`mail.powerbi.com.tr:587`, STARTTLS); parola `config/secrets/` (sunucu, mod 600, gitignore'lu); test alarmı gönderildi, `alertmanager_notifications_failed_total{email}` = 0 |
 | 2026-11-25 | İç adres temizliği | `docs/config`, `helm/files/config`, `README.md`, `config/databases.example.yaml`, `config/notifications.yaml`: IP ve kurumsal adresler yer tutucuya çevrildi |
+
+---
+
+## 2026-12-14 — md denetimi (kod ve sunucuyla doğrulandı)
+
+Sunucu `main` 33e9f17 (PR #35); `dwh-monitor` konteyneri 2026-12-14 15:30 UTC'de bu koddan derlendi, Up, kullanıcı `app`. Servis `systemd` birimi yok; çalışma modeli Docker (`dwh-monitor`, `dwh-prometheus`, `dwh-alertmanager`). Önceki kopyalar `*.md.yedek-20261214`.
+
+| Tarih | Görev | Detay |
+|---|---|---|
+| 2026-12-13/14 | FR-SEC-01 ayarları (PR #30, #31, #35 ve c662c51) | `databases.yaml`'da isteğe bağlı `sensitive_schemas` (yalnız bu şemalar taranır), `sensitive_check: false` (DB için kontrolü kapatır), `sensitive_exclude: [şema.tablo.kolon]` (bilinen bulguyu muaf tutar); hassas kolon listesine `smtp_pass`/`smtp_password` eklendi. MySQL ve PostgreSQL adapter'ları; testler `tests/test_sensitive_schemas.py` |
+| 2026-12-14 | Konteyner root değil (PR #33) | Dockerfile `USER app` (uid/gid 10001); `config/databases.yaml` (600) ve `archive/` sahibi 10001 olmalı |
+| 2026-12-14 | Notifier `eval` kaldırıldı (PR #34) | `threshold` artık AST ile izinli değerlendiriciden geçer (karşılaştırma, and/or/not, sabitler, `severity/kategori/sonuc/db_type`); testler `tests/test_notifier_threshold.py` (backlog F21) |
+| 2026-12-14 | `/metrics` API anahtarı Prometheus ile (PR #32) | K-07 satırına bakın |
+
+Sunucu notu: Docker'da `dwh-monitor`'ün bir `systemd` hizmeti olarak çalışması beklenmesin; `systemctl is-active dwh-db-monitor` `inactive` çıkması normaldir (birim yok).
+

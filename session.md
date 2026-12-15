@@ -266,3 +266,12 @@ Production'da şifreler düz text'te, Git repo'ya push olabiliyor.
 1. F6-01 — Kubernetes Helm chart
 2. Rakip analizi (Datadog, Grafana, SolarWinds, OpsRamp)
 3. F3-04/05/06 — API log endpoints (/logs, /logs/summary, /adapters)
+
+---
+
+## Oturum 2026-12-14 — md denetimi (belge güncellemesi)
+
+- Sunucu: `main` 33e9f17; `dwh-monitor` Up (15:30 UTC derleme, kullanıcı `app`), `dwh-prometheus` ve `dwh-alertmanager` Up; Prometheus hedefleri up; `/health` 200, anahtarsız `/metrics` 401.
+- Md'ler 2026-12-07 sonrası PR #30–#35 için güncellendi: FR-SEC-01 ayarları, non-root konteyner, `eval` kaldırma, `API_KEY` + Prometheus. K-07 ✅. Backlog F21 ✅, F22 kısmen.
+- Kod, compose ve servis dosyalarına dokunulmadı; yeniden başlatma yok.
+

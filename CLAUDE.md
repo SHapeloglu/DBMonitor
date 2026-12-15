@@ -12,7 +12,7 @@
 ## Güncel durum (2026-11-25)
 - main (`b0c0e5c`): PR #1, #2, #4, #6, #7, #9, #10, #11, #12, #13, #14, #16, #17, #18 birleşti (`gh pr list --state merged`, 2026-11-25). #2 retention tek CTE + `batch_size` doğrulaması (`b0c0e5c`); #18 sır dosyaları git'ten çıkarıldı (`587146d`).
 - Açık taslak PR'lar (2026-11-25, DRAFT): #3 MSSQL (CI geçti, gerçek MSSQL testi yok), #8 Helm (CI geçti, `helm lint` yok), #15 ajan kapsam koruyucusu (CI test başarısız). #5 kapatıldı (#18 ile değiştirildi). Ayrıntı: `task.md`.
-- Sunucu (Contabo) 2026-11-25'te `origin/main` `b0c0e5c` ile dağıtıldı. Compose parolaları `.env`'den okuyor (`DQ_DB_PASSWORD`, `VAULT_TOKEN`). Dağıtım öncesi yedek: `/root/yedekler/pre-deploy-20261125-1308`. Parolalar henüz döndürülmedi.
+- Sunucu (Contabo) 2026-11-25'te `origin/main` `b0c0e5c` ile dağıtıldı. Compose parolaları `.env`'den okuyor (`DQ_DB_PASSWORD`, `VAULT_TOKEN`). Dağıtım öncesi yedek: `/root/yedekler/pre-deploy-20261125-1308`. (Güncel: sunucu `main` 33e9f17, 2026-12-14; `apache` parolası 2026-11-30'da döndürüldü, uygulama `dwh_app` rolüyle çalışıyor, konteyner uid 10001 ile; ayrıntı `task.md`.)
 - main'de `DB_USER` varsayılanı `apache` (`api/main.py`, PR #9). Döndürme sonrası `.env` güncellenip `dwh-monitor` yeniden başlatılmalı.
 - Adapter'lar (PostgreSQL hariç) `enabled: false` (`task.md` Faz 4–5); uzak DB şifreleri placeholder.
 
