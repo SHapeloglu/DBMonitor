@@ -202,7 +202,7 @@ notifications:
 | Dosya | Amaç |
 |------|---------|
 | `config/databases.yaml` | DB adaptör tanımları |
-| `config/notifications.yaml` | Alarm kanalları (SMTP, Slack, PagerDuty, Teams, webhook) |
+| `config/notifications.yaml` | Alarm kanalları (SMTP, Slack, PagerDuty, Teams, webhook). Git'e girmez; `config/notifications.example.yaml` dosyasını kopyalayıp doldurun |
 | `config/retention.yaml` | 24 ay saklama + soğuk arşiv backend'i |
 | `config/prometheus/prometheus.yml` | Prometheus scrape yapılandırması |
 | `config/prometheus/rules/dwh-health.yml` | 6 Prometheus alarm kuralı |

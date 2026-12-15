@@ -25,3 +25,5 @@ archive/
 config/databases.yaml
 # Sunucuya özel parolalar (ör. SMTP); repo'ya girmez
 config/secrets/
+# Gerçek alarm kanalları (SMTP/webhook değerleri); örnek: config/notifications.example.yaml
+config/notifications.yaml

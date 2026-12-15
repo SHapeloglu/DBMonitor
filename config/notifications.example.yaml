@@ -1,3 +1,5 @@
+# Örnek bildirim yapılandırması (yer tutucu). Gerçek dosya: cp config/notifications.example.yaml config/notifications.yaml
+# config/notifications.yaml git'e girmez (.gitignore); gerçek SMTP/webhook değerleri yalnızca sunucudaki kopyada olur (mod 600).
 notifications:
   - channel: smtp
     enabled: false
