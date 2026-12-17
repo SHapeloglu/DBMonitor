@@ -108,7 +108,7 @@ Karşılaştırılacak ürünler: Datadog, Grafana, SolarWinds, OpsRamp ve diğe
 | K-04 | MySQL edition | ✅ Community | INFORMATION_SCHEMA + performance_schema |
 | K-05 | Teradata BRD | ⬜ Açık | Rakip analizi sonrası |
 | K-06 | Cold storage backend | ⬜ Açık | S3, Azure Blob, yerel |
-| K-07 | /metrics endpoint auth | ✅ API Key | PR #6 (MERGED): `API_KEY` tanımlıysa `X-API-Key` zorunlu (`api/auth.py`). PR #32 ile Prometheus `dwh-metrics` job'ı `http_headers` ile anahtarı `config/secrets/api_key` (mod 400) dosyasından okur. Bearer JWT / IP whitelist yapılmadı |
+| K-07 | /metrics endpoint auth | ✅ API Key | PR #6 (MERGED): `API_KEY` tanımlıysa `X-API-Key` zorunlu (`api/auth.py`). PR #32 ile Prometheus `dwh-metrics` job'ı `http_headers` ile anahtarı `config/secrets/api_key` (mod 400) dosyasından okur. Sunucuda 2026-12-14 kontrolü: `API_KEY` dolu, anahtarsız `/metrics` 401, `/health` 200, Prometheus hedefleri up. Bearer JWT / IP whitelist yapılmadı |
 
 ---
 

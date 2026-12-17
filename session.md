@@ -287,7 +287,7 @@ Production'da şifreler düz text'te, Git repo'ya push olabiliyor.
 - PR #38: `config/notifications.example.yaml` eklendi, `config/notifications.yaml` `.gitignore`'a alındı. PR #40: Helm'de `notifications.yaml` git'ten çıkarıldı, `.example` eklendi.
 - PR #39: `smtp_pass` haftalık salt okunur kontrol betiği ve cron (Pazartesi 08:00 UTC).
 - Sunucuda auditd kuralları (`dq-docker`, `dq-docker-sock`, `dq-connect`) ve `dq_web_watch` cron'u (15 dk) eklendi. `dq-web` 08:08, 09:25, 09:55, 10:11 UTC'de durdu; kaynak kanıtlanamadı. 10:33 UTC'de açıldı, `/login` 200.
-- DQ imajları `yedek-20261207` ve `yedek-20261213` sunucuda yok; neden bilinmiyor, DQ ekibine soruldu/sorulacak.
+- DQ imajları `yedek-20261207` ve `yedek-20261213` sunucuda yok; neden bilinmiyor; DQ ekibine sorulacak.
 - `/opt/dwh-db-monitor` deposunda `origin/main`'in gerisinde iki yerel commit var (`27833fc`, `526c85d`), gönderilmedi. Doküman içerikleri bu PR ile çakışıyor; karar bekliyor.
 
 ### Açık Noktalar
