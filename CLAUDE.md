@@ -4,14 +4,14 @@
 
 ## Çalışma kuralları
 - `main`'e doğrudan push yok. Özellik dalı + taslak PR (`gh pr create --draft`). `gh pr edit` Projects classic hatası verir: `gh api -X PATCH repos/SHapeloglu/DBMonitor/pulls/N -F body=@dosya`.
-- Kodda şifre/token yok. `DB_PASS` zorunlu ortam değişkenidir; `.env` ve `config/databases.yaml` sunucuda mod 600 olmalı. Sır içeren dosyalar git'e girmemeli: `config/databases.yaml` ve `.env` `.gitignore`'da (PR #18, `587146d`); git'teki şablon `config/databases.example.yaml` yalnızca yer tutucu içerir. Geçmiş commit'lerde düz metin parolalar hâlâ görünür (repo herkese açık); döndürme bekliyor (bkz. `task.md`).
+- Kodda şifre/token yok. `DB_PASS` zorunlu ortam değişkenidir; `.env` ve `config/databases.yaml` sunucuda mod 600 olmalı. Sır içeren dosyalar git'e girmemeli: `config/databases.yaml`, `config/notifications.yaml` ve `.env` `.gitignore`'da (PR #18, `587146d`; notifications için PR #38); git'teki şablonlar `*.example.yaml` yalnızca yer tutucu içerir (Helm'de `files/config/notifications.example.yaml`, PR #40). Geçmiş commit'lerde düz metin parolalar hâlâ görünür (repo herkese açık); döndürme bekliyor (bkz. `task.md`).
 - Silme kuralı: imaj, yedek veya yapılandırma dosyası silinmeden önce önce yedeklenir (ör. `/mnt/d/YEDEK1T/` altına, SHA256 ile doğrulanarak) ve silme listesi kullanıcıya gösterilir. Silme yalnızca yedek doğrulandıktan ve kullanıcı onayladıktan sonra yapılır. Yeni sürüm yayınlandığında eski yedek, yeni yedek alınmadan kaldırılmaz.
 - Testler: `pytest` (`tests/test_api.py`, `tests/test_collector_engine.py`, `tests/test_retention_manager.py`, `tests/test_config_example.py`), lint: `ruff check .` (CI: `.github/workflows/ci.yml`). Yerelde Docker/helm olmayabilir.
 - Doküman değişince `task.md` durumu, `session.md` günlüğü ve ilgili PR numarası birlikte güncellenir. Durum yazarken kodu/`git log`'u kontrol et; hafızadan yazma.
 - Sunucu (Contabo): `/opt/dwh-db-monitor`, compose proje adı aynı klasör. Servis adları `postgres`, `dwh-monitor`, `prometheus`, `alertmanager`, `vault`. `dwh-monitor` imajı yerel build'dir (`build: .`); kod değişince `docker compose build dwh-monitor` gerekir, değişmediyse `up -d --no-build` yeterli.
 
-## Güncel durum (2026-12-15)
-- main: PR #30–#36 birleşti (FR-SEC-01 kapsam, API anahtarı, root olmayan konteyner, notifier `eval` kaldırma, `sensitive_exclude`, silme kuralı). Son: PR #36 (`bda9ce5`). Ayrıntı: `task.md` ve `session.md` Oturum 13.
+## Güncel durum (2026-12-17)
+- main: PR #30–#40 birleşti (FR-SEC-01 kapsam, API anahtarı, root olmayan konteyner, notifier `eval` kaldırma, `sensitive_exclude`, silme kuralı, `notifications.yaml` git dışı, `smtp_pass` haftalık kontrol betiği). Son: PR #40 (`55b07c7`). Ayrıntı: `task.md` ve `session.md` Oturum 13.
 - Sunucu (Contabo) `dwh-monitor` kodu `33e9f17` (PR #35) ile çalışıyor; mysql-ortak için `sensitive_exclude` aktif. Rollback imajları kaldırıldı; güncel imajın yedeği D: üzerinde (`/mnt/d/YEDEK1T/dwh-monitor-imajlar-20261215/`).
 - Açık taslak PR: #3 MSSQL (gerçek MSSQL testi yok).
 - Parolalar: `apache` döndürüldü (2026-11-30); `superbi_ro`, `etl_svc` ve SMTP kararı bekliyor (`task.md` 1. madde).

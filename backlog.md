@@ -39,8 +39,8 @@ Kaynak: doğrulayıcı kararları (V1–V5), 2026-11-14. Bu F-kodları `task.md`
 - **F17** — `ts` naive `utcnow` ile dolduruluyor, `timestamp()` yerel saat sayar; saat dilimi kayması riski — düşük — PLAUSIBLE, açık.
 - **F18** — MSSQL/ODBC bağlantı dizesinde UID/PWD `{...}` kaçışı yok (`;` veya `}` içeren parola kırılır) — düşük — CONFIRMED, açık.
 - **F19** — Adapter'larda TLS/şifreleme ayarı (`Encrypt`, `sslmode` vb.) yok — orta — CONFIRMED, açık.
-- **F21** — Notifier eşikleri `eval` ile değerlendiriyor; boş `__builtins__` yeterli sandbox değil — düşük — CONFIRMED, açık.
-- **F22** — Dockerfile'da `USER` ve `HEALTHCHECK` yok (root çalışır), bağımlılıklar `>=` ile sabitlenmemiş, `vault:latest` — orta — CONFIRMED, açık.
+- **F21** — Notifier eşikleri `eval` ile değerlendiriyor; boş `__builtins__` yeterli sandbox değil — düşük — CONFIRMED. ✅ kapandı: PR #34 ile `eval` kaldırıldı, AST tabanlı izinli değerlendirici.
+- **F22** — Dockerfile'da `USER` ve `HEALTHCHECK` yok (root çalışır), bağımlılıklar `>=` ile sabitlenmemiş, `vault:latest` — orta — CONFIRMED, kısmen kapandı: `USER app` PR #33 ile eklendi. Açık: `HEALTHCHECK`, `requirements.txt` sürüm sabitleme, `vault:latest` etiketi.
 - **F23** — API özel `_open_connection` ve `CircuitBreaker` özel alanlarına kilitsiz erişiyor — düşük — CONFIRMED, açık.
 - **F25** — Varsayılan kullanıcı üç dosyada hâlâ `dquser` (PR #9 sonrası `apache` ile tutarsız) — düşük — CONFIRMED. ✅ kapandı: PR #9 ile birleşti (2026-11-13); `dquser` origin/main'de yok.
 - **F26** — `databases.yaml` iddiası: sır dosyası okunamadığından kanıt alınamadı — düşük — REJECTED (kanıtsız).
