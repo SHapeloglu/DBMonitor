@@ -28,3 +28,6 @@ config/secrets/
 # Gerçek alarm kanalları (SMTP/webhook değerleri); örnek: config/notifications.example.yaml
 config/notifications.yaml
 helm/dwh-monitor/files/config/notifications.yaml
+# Sunucuda alınan yedek dosyaları (ör. md.yedek-20261214)
+*.yedek-*
+*.yedek

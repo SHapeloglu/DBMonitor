@@ -284,6 +284,13 @@ Production'da şifreler düz text'te, Git repo'ya push olabiliyor.
 - `dq-web` durdurma kaynağı kanıtlanamadı (`hasBeenManuallyStopped=true`, root oturumu açık). Kayıt altına alındı.
 - Yerel shell'de `docker` yok; sunucuya `ssh contabo` ile erişildi.
 
+- PR #38: `config/notifications.example.yaml` eklendi, `config/notifications.yaml` `.gitignore`'a alındı. PR #40: Helm'de `notifications.yaml` git'ten çıkarıldı, `.example` eklendi.
+- PR #39: `smtp_pass` haftalık salt okunur kontrol betiği ve cron (Pazartesi 08:00 UTC).
+- Sunucuda auditd kuralları (`dq-docker`, `dq-docker-sock`, `dq-connect`) ve `dq_web_watch` cron'u (15 dk) eklendi. `dq-web` 08:08, 09:25, 09:55, 10:11 UTC'de durdu; kaynak kanıtlanamadı. 10:33 UTC'de açıldı, `/login` 200.
+- DQ imajları `yedek-20261207` ve `yedek-20261213` sunucuda yok; neden bilinmiyor; DQ ekibine sorulacak.
+- `/opt/dwh-db-monitor` deposunda `origin/main`'in gerisinde iki yerel commit var (`27833fc`, `526c85d`), gönderilmedi. Doküman içerikleri bu PR ile çakışıyor; karar bekliyor.
+
 ### Açık Noktalar
-- `config/notifications.yaml` git'te takipli (yer tutucu içeriyor). Sır kuralı kapsamına alınması için ayrı PR bekliyor.
-- `smtp_pass` muafiyeti: tablo boş. Tabloya değer yazılırsa muafiyet gerçek bir sızıntıyı gizler; periyodik kontrol önerildi.
+- `smtp_pass` muafiyeti: tablo boş. Tabloya değer yazılırsa muafiyet gerçek bir sızıntıyı gizler; haftalık kontrol bunu yakalar.
+- Sunucudaki iki yerel commit'in akıbeti (yukarıda).
+- `auditd` sock-connect kuralı gürültülü; 24 saatlik kayıt incelenip daraltılacak.

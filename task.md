@@ -108,7 +108,7 @@ Karşılaştırılacak ürünler: Datadog, Grafana, SolarWinds, OpsRamp ve diğe
 | K-04 | MySQL edition | ✅ Community | INFORMATION_SCHEMA + performance_schema |
 | K-05 | Teradata BRD | ⬜ Açık | Rakip analizi sonrası |
 | K-06 | Cold storage backend | ⬜ Açık | S3, Azure Blob, yerel |
-| K-07 | /metrics endpoint auth | 🔄 API Key | PR #6 (MERGED). `API_KEY` tanımlıysa `X-API-Key` zorunlu (`api/auth.py`). Prometheus scrape (`config/prometheus/prometheus.yml`, job `dwh-metrics`) başlık göndermiyor (2026-11-24 kod kontrolü: job'da header/authorization tanımı yok); `API_KEY` tanımlıysa scrape 401 alır (sunucudaki `API_KEY` durumu doğrulanmadı). Bearer JWT / IP whitelist yapılmadı |
+| K-07 | /metrics endpoint auth | ✅ API Key | PR #6 (MERGED): `API_KEY` tanımlıysa `X-API-Key` zorunlu (`api/auth.py`). PR #32 ile Prometheus `dwh-metrics` job'ı `http_headers` ile anahtarı `config/secrets/api_key` (mod 400) dosyasından okur. Sunucuda 2026-12-14 kontrolü: `API_KEY` dolu, anahtarsız `/metrics` 401, `/health` 200, Prometheus hedefleri up. Bearer JWT / IP whitelist yapılmadı |
 
 ---
 
@@ -202,4 +202,7 @@ Birleşenler (main'de, 2026-11-25 `gh pr list --state merged`): #1, #2, #4, #6, 
 | 2026-12-14 | FR-SEC-01 bilinen bulgu muafiyeti (PR #35) | `sensitive_exclude: ["şema.tablo.kolon"]`; sunucuda mysql-ortak için `dq.users.password` ve `dq.alert_settings.smtp_pass` muaf (tablo boş, değer yok). 16:00–22:00 çalışmaları `OK`. Yedek `/root/yedekler/databases-pre-smtp-exclude-*.yaml` |
 | 2026-12-14 | DQ PR #27 (DQ deposu) | PII anahtar kelime düzeltmesi birleşti (`3603c41`); `dq-web` yeniden derlendi ve çalışıyor; `/login` 200 |
 | 2026-12-14 | Silme kuralı (PR #36) | CLAUDE.md: silmeden önce yedek ve onay zorunlu (`bda9ce5`) |
+| 2026-12-15 | Notifications sır kuralı (PR #38, #40) | `config/notifications.yaml` ve Helm `files/config/notifications.yaml` git'ten çıkarıldı, `.gitignore`'a eklendi; `*.example.yaml` şablonları takipli; Helm configmap örneğe düşer (`eb12b74`) |
+| 2026-12-15 | smtp_pass haftalık kontrol (PR #39) | `scripts/kontrol_smtp_pass.sh` salt okunur; `/etc/cron.d/dwh-smtp-pass-kontrol` Pazartesi 08:00 UTC, log `/var/log/dwh-smtp-pass-kontrol.log` |
+| 2026-12-15..17 | dq-web izleme ve auditd (sunucu) | `/usr/local/sbin/dq_web_watch.sh` 15 dk'da bir kontrol eder, yalnızca `UYARI` yazar, yeniden başlatmaz. auditd kuralları: `dq-docker`, `dq-docker-sock`, `dq-connect` (sock-connect gürültülü). `dq-web` 08:08, 09:25, 09:55, 10:11 UTC'de manuel durdu (kaynak kanıtlanamadı); 10:33 UTC'de `docker start` ile açıldı, `/login` 200 |
 | 2026-12-15 | Rollback imajları temizliği | `dwh-db-monitor-dwh-monitor:rollback-notifier-20261214`, `rollback-20261214`, `rollback-20261128` ve `dq-web:rollback-20261214` sunucudan kaldırıldı (ID ile, prune yok). Yalnızca `dq-web` yedeği D:'de doğrulandı (`/mnt/d/YEDEK1T/dq-imajlar-20261215/`); dwh-monitor silinmeden önce yedeklenmedi (hata). Güncel dwh-monitor imajı `/mnt/d/YEDEK1T/dwh-monitor-imajlar-20261215/` altında (SHA256 doğrulu) |
