@@ -1,6 +1,6 @@
 # DWH İzleme Sistemi — Mimari
 
-Bu dosya `origin/main` kodu okunarak yazılmıştır (son güncelleme: 2026-11-25, `origin/main` b0c0e5c). Main'e birleşenler: PR #1, #2, #4, #6, #7, #9, #10, #11, #12, #13, #14, #16, #17, #18. Açık PR'larda olan ama henüz main'e girmemiş değişiklikler (#3, #8, #15; 2026-11-25 itibarıyla hepsi DRAFT) "Bekleyen" olarak işaretlidir. #5 kapatıldı.
+Bu dosya `origin/main` kodu okunarak yazılmıştır (son güncelleme: 2026-12-30, `origin/main` fe059e4). Birleşmeyen PR'lar: #5, #15 ve #42 kapatıldı; yalnızca #3 (MSSQL düzeltmeleri) açık taslaktır ve "Bekleyen" olarak işaretlidir. Son sürümlerde eklenenler: API anahtarı ve Prometheus başlığı (#6, #32), root olmayan konteyner (#33), notifier'da `eval` yerine AST değerlendirici (#34), FR-SEC-01 kapsam ve muafiyet ayarları (#30, #31, #35), Helm chart (#8), `notifications.yaml`'ın git dışına alınması (#38, #40).
 
 ## 1. Amaç
 
@@ -31,9 +31,9 @@ config/databases.yaml ──► AdapterRegistry ──► DBAdapter (5 platform)
 | Veri modeli | `core/metric_schema.py` | `MetricSchema` (Pydantic), `Sonuc` (OK/WARNING/ERROR), Prometheus ve log satırı dönüşümü |
 | Yükleyici | `core/adapter_registry.py` | YAML okur, adapter sınıfını `importlib` ile yükler, `vault://` referanslarını çözer |
 | Zamanlayıcı | `core/collector_engine.py` | Saatlik toplama (`COLLECT_CRON`, varsayılan `0 * * * *`), adapter başına circuit breaker (3 hata → 300 sn bekleme), sonuçları loga yazar. Bağlantı/sağlık hatası veren veya devresi açık DB için o tura ERROR metriği üretir (kategori `sistem`, `kontrol_kodu` `FR-SYS-01`, severity 3). Aynı anda tek tur: toplama kilidi alınamazsa scheduler turu atlar, elle istek `CollectionBusy` alır. Açılışta cron'u beklemeden bir toplama yapılır (PR #14) |
-| Bildirim | `core/notifier.py` | SMTP, Slack, PagerDuty, Teams, genel webhook; DB'ye bağımlı değil |
+| Bildirim | `core/notifier.py` | SMTP, Slack, PagerDuty, Teams, genel webhook; DB'ye bağımlı değil. `threshold` ifadesi `eval` ile değil, izinli bir AST değerlendiricisiyle çalışır (PR #34): karşılaştırma, `and`/`or`/`not` ve sabitler; izinli değişkenler `severity`, `kategori`, `sonuc`, `db_type`. Testler `tests/test_notifier_threshold.py` |
 | Saklama | `core/retention_manager.py` | 24 ay aktif saklama, eski satırları arşiv tablosuna taşır. Tek CTE ile taşır (PR #2, `b0c0e5c`); `batch_size` 1'den küçükse yükleme reddedilir; `RETENTION_CRON` varsayılan `0 1 1 * *` |
-| Adapter'lar | `adapters/*.py` | `postgresql` (8 FR), `mssql` (8 FR), `mysql` (MySQL + MariaDB), `oracle`, `generic_odbc` (3 FR) |
+| Adapter'lar | `adapters/*.py` | `postgresql` (8 FR), `mssql` (8 FR), `mysql` (MySQL + MariaDB), `oracle`, `generic_odbc` (3 FR). FR-SEC-01 (hassas kolon adı) yalnızca kolon adlarına bakar. `postgresql` ve `mysql` adapter'ları DB bloğunda üç isteğe bağlı ayar okur: `sensitive_schemas` (yalnız bu şemalar taranır), `sensitive_check: false` (bu DB için kontrolü kapatır), `sensitive_exclude: ["şema.tablo.kolon"]` (bilinen ve kabul edilmiş bulguyu muaf tutar; büyük/küçük harf duyarsız, SQL tarafında süzülür). Diğer adapter'lar bu ayarları okumaz. Testler `tests/test_sensitive_schemas.py` |
 | API | `api/main.py`, `api/logs.py`, `api/auth.py` | Aşağıda |
 
 Yeni DB eklemek için `DBAdapter`'ı miras alan bir sınıf yazıp `databases.yaml`'a blok eklemek yeterlidir; motor kodu değişmez.
@@ -59,7 +59,7 @@ Sonuç değerleri: `OK`, `WARNING`, `ERROR`. Severity 1–3. **Bekleyen (PR #3):
 | `GET /logs` | API anahtarı | Filtreli liste: `db_name`, `kontrol_kodu`, `sonuc`, `severity`, `since`, `until`, `limit` (≤1000), `offset` |
 | `GET /adapters` | API anahtarı | Adapter'ların circuit breaker durumları |
 
-`API_KEY` ortam değişkeni tanımlıysa `/health` dışındaki endpoint'ler `X-API-Key` başlığı ister (`secrets.compare_digest`, yanlışsa 401). Tanımsızsa doğrulama kapalıdır ve başlangıçta uyarı loglanır (geriye dönük davranış). Prometheus kullanıyorsan scrape yapılandırmasına başlık eklemek gerekir.
+`API_KEY` ortam değişkeni tanımlıysa `/health` dışındaki endpoint'ler `X-API-Key` başlığı ister (`secrets.compare_digest`, yanlışsa 401). Tanımsızsa doğrulama kapalıdır ve başlangıçta uyarı loglanır (geriye dönük davranış). Compose `API_KEY`'i `.env`'den konteynere geçirir; Prometheus `dwh-metrics` job'ı anahtarı `http_headers` ile `/etc/prometheus/api_key` dosyasından (`config/secrets/api_key`, mod 400, git dışı) okuyup `X-API-Key` olarak gönderir (PR #32).
 
 ## 6. Yapılandırma
 
@@ -73,17 +73,17 @@ Kimlik bilgileri (PR #18, `587146d`): `config/databases.yaml` ve `.env` git'ten 
 
 `docker-compose.yml` servisleri: `postgres` (container `dq-postgres`, host portu 127.0.0.1:5433), `dwh-monitor` (127.0.0.1:8005), `prometheus` (9090), `alertmanager` (9093), `vault` (8200, dev). Tüm portlar yalnızca 127.0.0.1'e bağlıdır. `DQ_DB_PASSWORD` `.env`'den zorunlu okunur (compose'da `:?` ile; `origin/main` `docker-compose.yml`).
 
-DB kullanıcısı `apache` (PR #9 main'de; `api/main.py` varsayılanı `apache`).
+DB kullanıcısı `apache` (PR #9 main'de; `api/main.py` varsayılanı `apache`). Konteyner root değildir: Dockerfile `USER app` (uid/gid 10001, PR #33); bağlanan `./config` ve `./archive` içeriği bu uid ile okunabilir/yazılabilir olmalıdır. `HEALTHCHECK` yoktur (`backlog.md` F22).
 
-Sunucu dağıtımı (2026-11-25): sunucuda `origin/main` `b0c0e5c` çalışıyor, yalnızca `dwh-monitor` yeniden build edildi. Dağıtım öncesi yedek `/root/yedekler/pre-deploy-20261125-1308`. Geri alma imajı `dwh-db-monitor-dwh-monitor:rollback-20261125` (sabit bir parola varsayılanı içerir; stabil sonrası silinecek).
+Sunucu dağıtımı: `dwh-monitor` imajı sunucuda yerel build'dir (`build: .`) ve 2026-12-14'te `origin/main` `33e9f17` (PR #35) kodundan derlendi; konfigürasyon değişince `docker compose up -d --force-recreate` gerekir (`--no-build` salt bind-mount içeriğini yeniden yüklemez). Rollback imajları 2026-12-15'te kaldırıldı; güncel imajın yedeği D: üzerindedir (`/mnt/d/YEDEK1T/dwh-monitor-imajlar-20261215/`, SHA256 doğrulu). Silme kuralı için `CLAUDE.md`'ye bak. Haftalık `smtp_pass` kontrolü: `scripts/kontrol_smtp_pass.sh`, cron `/etc/cron.d/dwh-smtp-pass-kontrol` (Pazartesi 08:00 UTC), log `/var/log/dwh-smtp-pass-kontrol.log`.
 
-**Bekleyen:** Helm chart (PR #8, F6-01, taslak).
+Helm chart (`helm/dwh-monitor/`, PR #8, F6-01) main'dedir; kümede `helm install` testi yapılmadı (`task.md`). `files/config/notifications.example.yaml` yer tutucudur; gerçek `notifications.yaml` git'e girmez (PR #40).
 
 Sunucuda nginx yalnızca `/health` yolunu dışarıya açar; diğer yollar 403 döner (`return 403;`) (2026-11-14 itibarıyla, `facts.json`; bugün doğrulanamadı). `nginx -t` sonucu alınamadı (DOĞRULANAMADI).
 
-Alertmanager alıcısı: `config/alertmanager.yml` 16. satır `http://localhost:5001/alerts`. Compose dosyasında 5001 portunu kullanan servis yok (2026-11-24, kod kontrolü); gerçek alıcı tanımlı değil, karar bekliyor.
+Alertmanager alıcısı: `default-receiver` e-posta ile (`mail.powerbi.com.tr:587`, STARTTLS, PR #27); SMTP parolası `config/secrets/smtp_password` (sunucuda mod 600, git dışı) dosyasından okunur. Test alarmı 2026-12-01'de gönderildi.
 
-CI: `.github/workflows/ci.yml` — ruff, py_compile + pytest (`tests/`: test_api, test_collector_engine, test_retention_manager, test_config_example), docker build (PR'larda ve main'e push'ta). Dal, `origin/main`'den önce açılmışsa `ci.yml` yoktur; dalı `origin/main` ile birleştirmek gerekir.
+CI: `.github/workflows/ci.yml` — ruff, py_compile + pytest (`tests/`: test_api, test_collector_engine, test_retention_manager, test_config_example, test_notifier_threshold, test_sensitive_schemas), docker build (PR'larda ve main'e push'ta). Dal, `origin/main`'den önce açılmışsa `ci.yml` yoktur; dalı `origin/main` ile birleştirmek gerekir.
 
 ## 8. Sır yönetimi (Vault, F6-02)
 

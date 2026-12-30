@@ -181,7 +181,19 @@ databases:
       password: <ETL_SVC_PAROLASI>
 ```
 
+`config/databases.yaml` git'e girmez; yer tutucu şablon `config/databases.example.yaml` dosyasını kopyalayıp doldurun.
+
+**FR-SEC-01 (hassas kolon adı) ayarları** (yalnızca `postgresql` ve `mysql` adapter'ları; kolon değerlerine bakılmaz, yalnızca adlar):
+
+```yaml
+    # sensitive_schemas: [dwh, dwh_stage]      # yalnızca bu şemalar taranır; yoksa tüm şemalar
+    # sensitive_check: false                   # bu DB için kontrolü kapatır
+    # sensitive_exclude: [dq.users.password]   # "şema.tablo.kolon" bulgusunu muaf tutar (büyük/küçük harf duyarsız)
+```
+
 ### notifications.yaml
+
+`config/notifications.yaml` git'e girmez (`.gitignore`); `config/notifications.example.yaml` dosyasını kopyalayıp doldurun. `threshold` ifadesi güvenli bir AST değerlendiricisiyle çalışır; izinli değişkenler `severity`, `kategori`, `sonuc`, `db_type`.
 
 ```yaml
 notifications:
@@ -391,7 +403,7 @@ RetentionManager, DB'nin kendi TTL'inden veya bölümlemesinden bağımsız çal
 | F6-02 | HashiCorp Vault entegrasyonu | Kısmi: dev modda, sunucuda durmuş. Düz metin git'ten çıktı (PR #18); döndürme ve Vault kararı açık (K-02) |
 | F6-04 | Prometheus alarm kuralları (6 kural) + Alertmanager | Bitti (kurallar PR #11 ile düzeltildi) |
 | F6-06 | Belgeler - yapılandırma dosyaları, SQL şeması | Bitti |
-| F6-01 | Kubernetes Helm chart | Taslak PR (#8), test bekliyor |
+| F6-01 | Kubernetes Helm chart | Bitti (PR #8, main'de); kümede `helm install` testi yapılmadı |
 | F6-03 | Grafana panel JSON'u | Ertelendi |
 | F6-05 | Yatay ölçekleme - Redis koordinasyonu | Planlandı |
 | - | IBM DB2 adaptörü | Rakip analizi bekleniyor |
@@ -410,4 +422,4 @@ RetentionManager, DB'nin kendi TTL'inden veya bölümlemesinden bağımsız çal
 | Metrikler | Prometheus, Alertmanager |
 | Sırlar | HashiCorp Vault |
 | Depolama | PostgreSQL 16 (bölümlenmiş) |
-| Kurulum | Docker Compose (şu an prod dahil tek sunucuda); Helm chart planlı (PR #8) |
+| Kurulum | Docker Compose (şu an prod dahil tek sunucuda); Helm chart hazır (`helm/dwh-monitor/`, PR #8; kümede test edilmedi) |
