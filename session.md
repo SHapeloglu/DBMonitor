@@ -298,7 +298,12 @@ Production'da şifreler düz text'te, Git repo'ya push olabiliyor.
 - 2026-12-30: `dq-web` `docker start` ile açıldı (`/login` 200, port 8002). 00:51 UTC'deki durmanın kaynağı bulunamadı: auditd günlüğü (8 MB x 5) gürültülü `sock-connect` kuralı yüzünden saatler içinde dönmüştü.
 - 2026-12-30: auditd düzenlendi. Geniş `connect` kuralı (dakikada ~235 kayıt) yerine yalnızca docker.sock'a erişebilen istemciler için ayrı `exe=` kuralları (`docker`, `docker-compose`, `curl`, `wget`, `python3`, `python3.12`, `socat`, `nc`; dakikada ~11 kayıt). Çekirdek bir kuralda tek `exe` süzgecine izin verir; ilk denenen dokuz `exe!=` dışlamalı kural reddedildi ve `augenrules --load` tüm kuralları kaldırdı. Orijinal kurallar geri yüklendi; izleme birkaç dakika kapalı kaldı. Günlük boyutu 20 MB x 10'a çıkarıldı. Yedek: `/root/yedekler/auditd-pre-20261230/`.
 
+- 2026-12-30: Contabo `/opt/dwh-db-monitor` `main` `c8a9c45` ile fast-forward eşitlendi (yalnızca `session.md`/`task.md` farkı); yedi md dosyasının hash'i GitHub ile aynı.
+- 2026-12-30: `docs/README.md` (6 Ekim, eski, yalnızca sunucuda) `/root/yedekler/docs-readme-20261230/` altına alındı, SHA256 doğrulandı, sonra sunucudan silindi. Repoda referansı yok; eski kayıtlardaki `docs/README.md` anılmaları tarihseldir.
+- 2026-12-30: `dq-web` 09:56:25 UTC'de yeniden durdu (`exit 0`). Kayıt: etkileşimsiz root süreci `docker inspect` ile `State.Running`/`StartedAt` okudu, `docker stop -t 30 dq-web` çalıştırdı, ardından ~12 başka konteynerin durumuna baktı ve `docker compose -p nexmeet-test build -q` çalıştırdı. Süreç sunucuda kayıtlı bir cron veya betikle eşleşmedi; kaynak kanıtlanamadı. Yeniden açma yapılmadı; durduran rutin netleşmeden açılmayacak.
+
 ### Açık Noktalar
+- `dq-web` durdurucusu kanıtlanamadı; kaynak netleşmeden yeniden açılmaz (bkz. yukarıdaki kayıt).
 - `smtp_pass` muafiyeti: tablo boş. Tabloya değer yazılırsa muafiyet gerçek bir sızıntıyı gizler; haftalık kontrol bunu yakalar.
 - Sunucudaki iki yerel commit'in akıbeti (yukarıda).
 - `auditd` sock-connect kuralı gürültülü; 24 saatlik kayıt incelenip daraltılacak.
