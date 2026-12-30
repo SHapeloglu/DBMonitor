@@ -290,6 +290,10 @@ Production'da şifreler düz text'te, Git repo'ya push olabiliyor.
 - DQ imajları `yedek-20261207` ve `yedek-20261213` sunucuda yok; neden bilinmiyor; DQ ekibine sorulacak.
 - `/opt/dwh-db-monitor` deposunda `origin/main`'in gerisinde iki yerel commit var (`27833fc`, `526c85d`), gönderilmedi. Doküman içerikleri bu PR ile çakışıyor; karar bekliyor.
 
+- 2026-12-17: PR #41 (md güncellemesi) birleşti; PR #42 (sunucudaki eski tabanlı iki commit) kapatıldı, çünkü birleştirilseydi PR #36/#37/#39 içeriğini geri alacaktı.
+- 2026-12-30: `dq-web` 00:51 UTC'de yine durdu (`exited 0`), izleme betiği `UYARI` yazıyor. auditd kayıtları 8 MB'da dönüyor (sock-connect gürültülü); 00:51 kaydı kalmamış, durduran bulunamadı.
+- 2026-12-30: md denetimi: `architect.md`, `README.md`, `CLAUDE.md` güncel koda göre düzeltildi (bu PR). Sunucu md'leri (`/opt/dwh-db-monitor`) `main`'in gerisinde; `docs/README.md` yalnızca sunucuda (gitignore `docs/*.md`) ve eski.
+
 ### Açık Noktalar
 - `smtp_pass` muafiyeti: tablo boş. Tabloya değer yazılırsa muafiyet gerçek bir sızıntıyı gizler; haftalık kontrol bunu yakalar.
 - Sunucudaki iki yerel commit'in akıbeti (yukarıda).
