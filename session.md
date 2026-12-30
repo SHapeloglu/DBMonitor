@@ -294,6 +294,10 @@ Production'da şifreler düz text'te, Git repo'ya push olabiliyor.
 - 2026-12-30: `dq-web` 00:51 UTC'de yine durdu (`exited 0`), izleme betiği `UYARI` yazıyor. auditd kayıtları 8 MB'da dönüyor (sock-connect gürültülü); 00:51 kaydı kalmamış, durduran bulunamadı.
 - 2026-12-30: md denetimi: `architect.md`, `README.md`, `CLAUDE.md` güncel koda göre düzeltildi (bu PR). Sunucu md'leri (`/opt/dwh-db-monitor`) `main`'in gerisinde; `docs/README.md` yalnızca sunucuda (gitignore `docs/*.md`) ve eski.
 
+- 2026-12-30: Contabo `/opt/dwh-db-monitor` `origin/main` `a85348c` ile eşitlendi (`git reset --hard`); önce `git bundle` ve `notifications.yaml` kopyaları `/root/yedekler/dwh-db-monitor-pre-sync-20261230/` altına alındı (SHA256 doğrulu). `reset` takipli iki `notifications.yaml` dosyasını sileceği için aynı sahip/izinle geri konuldu (artık gitignore'lu). Yedi md dosyasının hash'i `main` ile aynı.
+- 2026-12-30: `dq-web` `docker start` ile açıldı (`/login` 200, port 8002). 00:51 UTC'deki durmanın kaynağı bulunamadı: auditd günlüğü (8 MB x 5) gürültülü `sock-connect` kuralı yüzünden saatler içinde dönmüştü.
+- 2026-12-30: auditd düzenlendi. Geniş `connect` kuralı (dakikada ~235 kayıt) yerine yalnızca docker.sock'a erişebilen istemciler için ayrı `exe=` kuralları (`docker`, `docker-compose`, `curl`, `wget`, `python3`, `python3.12`, `socat`, `nc`; dakikada ~11 kayıt). Çekirdek bir kuralda tek `exe` süzgecine izin verir; ilk denenen dokuz `exe!=` dışlamalı kural reddedildi ve `augenrules --load` tüm kuralları kaldırdı. Orijinal kurallar geri yüklendi; izleme birkaç dakika kapalı kaldı. Günlük boyutu 20 MB x 10'a çıkarıldı. Yedek: `/root/yedekler/auditd-pre-20261230/`.
+
 ### Açık Noktalar
 - `smtp_pass` muafiyeti: tablo boş. Tabloya değer yazılırsa muafiyet gerçek bir sızıntıyı gizler; haftalık kontrol bunu yakalar.
 - Sunucudaki iki yerel commit'in akıbeti (yukarıda).
